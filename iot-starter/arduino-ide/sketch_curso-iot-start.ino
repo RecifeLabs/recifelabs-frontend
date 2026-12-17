@@ -1,7 +1,5 @@
 #include <WiFi.h>
-#include <HTTPClient.h>
 #include <PubSubClient.h> // Instale via Library Manager: "PubSubClient" de Nick O'Leary
-#include <time.h>
 
 // --- CONFIGURACOES DE REDE E BROKER ---
 const char* WIFI_SSID     = "SSID";
@@ -12,64 +10,24 @@ const int   MQTT_PORT     = 1883;
 const char* MQTT_TOPIC    = "recifelabs/iot/esp32/led";
 const char* MQTT_STATUS_TOPIC_BASE = "recifelabs/iot/esp32/status/";
 const unsigned long HEARTBEAT_INTERVAL = 5000;
-const char* TRACCAR_SERVER_URL = "http://demo.traccar.org:5055/";
-const float FIXED_LATITUDE = -8.0476;
-const float FIXED_LONGITUDE = -34.8770;
-const float FIXED_SPEED = 0.0;
-const float FIXED_ALTITUDE = 0.0;
 
 // Pino D2 (GPIO 2) - LED interno da placa ESP32
 const int LED_PIN = 2;
+// Ajuste o pino ou o nivel ativo conforme o modulo de rele utilizado.
+const int RELAY_PIN = 4;
+const int RELAY_ON_LEVEL = LOW;
+const int RELAY_OFF_LEVEL = HIGH;
 
 WiFiClient espClient;
 PubSubClient client(espClient);
 String deviceId;
 String statusTopic;
 unsigned long lastHeartbeat = 0;
-bool traccarConnected = false;
 
 void publishPresence(const char* status, bool retained) {
   String payload = "{\"deviceId\":\"" + deviceId + "\",\"status\":\"" + status +
-                   "\",\"traccarConnected\":" + String(traccarConnected ? "true" : "false") +
                    ",\"timestamp\":" + String(millis()) + "}";
   client.publish(statusTopic.c_str(), payload.c_str(), retained);
-}
-
-bool sendLocationToTraccar() {
-  if (TRACCAR_SERVER_URL[0] == '\0') {
-    Serial.println("Traccar: TRACCAR_SERVER_URL nao configurada");
-    return false;
-  }
-
-  WiFiClient traccarClient;
-  HTTPClient http;
-  String url = String(TRACCAR_SERVER_URL) +
-               "?id=" + deviceId;
-
-  time_t epochTime = time(nullptr);
-  if (epochTime > 1000000000) {
-    url += "&timestamp=" + String((unsigned long)epochTime);
-  }
-
-  url += "&lat=" + String(FIXED_LATITUDE, 6) +
-               "&lon=" + String(FIXED_LONGITUDE, 6) +
-               "&speed=" + String(FIXED_SPEED, 1) +
-               "&altitude=" + String(FIXED_ALTITUDE, 1);
-
-  Serial.print("Traccar URL: ");
-  Serial.println(url);
-
-  if (!http.begin(traccarClient, url)) {
-    Serial.println("Traccar: falha ao iniciar requisicao HTTP");
-    return false;
-  }
-
-  http.setTimeout(5000);
-  int responseCode = http.GET();
-  Serial.print("Traccar: HTTP ");
-  Serial.println(responseCode);
-  http.end();
-  return responseCode >= 200 && responseCode < 300;
 }
 
 // Conecta ao Wi-Fi
@@ -113,24 +71,6 @@ void ensureWiFiConnected() {
   }
 }
 
-void syncTime() {
-  configTime(0, 0, "pool.ntp.org", "time.nist.gov");
-
-  time_t epochTime = time(nullptr);
-  unsigned long start = millis();
-  while (epochTime < 1000000000 && millis() - start < 10000) {
-    delay(500);
-    epochTime = time(nullptr);
-  }
-
-  if (epochTime > 1000000000) {
-    Serial.print("Data/hora sincronizada: ");
-    Serial.println((unsigned long)epochTime);
-  } else {
-    Serial.println("Nao foi possivel sincronizar a data/hora.");
-  }
-}
-
 // Funcao executada automaticamente sempre que chega uma mensagem MQTT
 void callback(char* topic, byte* payload, unsigned int length) {
   String message = "";
@@ -143,13 +83,21 @@ void callback(char* topic, byte* payload, unsigned int length) {
   Serial.print("]: ");
   Serial.println(message);
 
-  // Verifica o comando no JSON recebido e aciona o LED D2
+  // Aplica somente as saidas presentes no comando MQTT.
   if (message.indexOf("\"led\":\"ON\"") >= 0) {
     digitalWrite(LED_PIN, HIGH);
     Serial.println("-> LED D2 LIGADO");
   } else if (message.indexOf("\"led\":\"OFF\"") >= 0) {
     digitalWrite(LED_PIN, LOW);
     Serial.println("-> LED D2 DESLIGADO");
+  }
+
+  if (message.indexOf("\"relay\":\"ON\"") >= 0) {
+    digitalWrite(RELAY_PIN, RELAY_ON_LEVEL);
+    Serial.println("-> RELE LIGADO");
+  } else if (message.indexOf("\"relay\":\"OFF\"") >= 0) {
+    digitalWrite(RELAY_PIN, RELAY_OFF_LEVEL);
+    Serial.println("-> RELE DESLIGADO");
   }
 }
 
@@ -186,10 +134,11 @@ void reconnectMQTT() {
 void setup() {
   pinMode(LED_PIN, OUTPUT);
   digitalWrite(LED_PIN, LOW); // Inicia desligado
+  digitalWrite(RELAY_PIN, RELAY_OFF_LEVEL);
+  pinMode(RELAY_PIN, OUTPUT);
 
   Serial.begin(115200);
   setupWiFi();
-  syncTime();
 
   deviceId = WiFi.macAddress();
   deviceId.replace(":", "");
@@ -212,7 +161,6 @@ void loop() {
   client.loop(); // Mantem a conexao MQTT ativa e escutando mensagens
 
   if (millis() - lastHeartbeat >= HEARTBEAT_INTERVAL) {
-    traccarConnected = sendLocationToTraccar();
     publishPresence("online", false);
     lastHeartbeat = millis();
   }
