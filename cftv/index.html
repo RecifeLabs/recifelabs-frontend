@@ -32,6 +32,7 @@
     <meta name="twitter:image" content="https://labs.recife.br/cftv/totem-cftv.png">
     <meta name="twitter:image:alt" content="Smart Totem Recife Labs com câmeras, instalado na orla do Recife.">
 
+    <link rel="stylesheet" href="https://s.pageclip.co/v1/pageclip.css" media="screen">
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts: Inter e JetBrains Mono -->
@@ -385,7 +386,9 @@
                 </div>
 
                 <!-- Form -->
-                <form id="auditForm" class="relative z-10 space-y-5 max-w-xl mx-auto">
+                <form id="auditForm" action="https://send.pageclip.co/NDXDVliVQjHPvpTfxPjL7RDyMtoYZzPI/gps-recifelabs" method="post" class="relative z-10 space-y-5 max-w-xl mx-auto">
+                    <input type="hidden" name="subject" value="Novo diagnóstico - CFTV Recife Labs">
+                    <input type="hidden" name="origem" value="landing_page_cftv">
                     <div class="grid sm:grid-cols-2 gap-5">
                         <div>
                             <label for="nome" class="block text-sm font-medium text-slate-300 mb-2">Nome</label>
@@ -425,15 +428,19 @@
                     </div>
 
                     <button type="submit" id="submitBtn"
-                        class="w-full py-4 px-6 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-[#0a0d12] font-bold text-base transition-all shadow-lg shadow-emerald-500/20 flex items-center justify-center gap-2 cursor-pointer">
+                        class="pageclip-form__submit pageclip-form__submit--dark-loader w-full py-4 px-6 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-[#0a0d12] font-bold text-base transition-all shadow-lg shadow-emerald-500/20 flex items-center justify-center gap-2 cursor-pointer">
                         <span>Solicitar Diagnóstico Técnico</span>
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
                     </button>
 
                     <p class="text-center font-mono text-[11px] text-slate-500">
-                        Seus dados são enviados diretamente para a engenharia da Recife Labs.
+                        Seus dados serão registrados pelo Pageclip e identificados como contato da página CFTV.
                     </p>
                 </form>
+
+                <div id="errorBox" role="alert" class="hidden relative z-10 max-w-xl mx-auto text-center p-4 rounded-xl bg-red-500/10 border border-red-500/30 text-red-300">
+                    Não foi possível enviar seus dados. Tente novamente em instantes.
+                </div>
 
                 <!-- Confirmation Box -->
                 <div id="successBox" class="hidden relative z-10 max-w-xl mx-auto text-center p-8 rounded-2xl bg-emerald-500/10 border border-emerald-500/30">
@@ -442,10 +449,10 @@
                     </div>
                     <h3 class="text-xl font-bold text-white mb-2">Solicitação registrada com sucesso!</h3>
                     <p class="text-slate-300 text-sm mb-4">
-                        Nossa equipe técnica recebeu os dados do seu comércio e entrará em contato para agendar o diagnóstico completo.
+                        Seus dados foram registrados com sucesso pelo Pageclip. Obrigado por solicitar o diagnóstico técnico.
                     </p>
                     <div class="inline-block font-mono text-xs text-emerald-400 bg-[#0a0d12] px-3 py-1.5 rounded-lg border border-emerald-500/20">
-                        STATUS: 200 OK • n8n Webhook Ready
+                        STATUS: RECEBIDO • PAGECLIP
                     </div>
                 </div>
             </div>
@@ -470,46 +477,25 @@
         </div>
     </footer>
 
-    <!-- n8n Webhook Integration Script -->
+    <script src="https://s.pageclip.co/v1/pageclip.js" charset="utf-8"></script>
     <script>
-        document.getElementById('auditForm').addEventListener('submit', async function (e) {
-            e.preventDefault();
+        const auditForm = document.getElementById('auditForm');
+        const errorBox = document.getElementById('errorBox');
 
-            const btn = document.getElementById('submitBtn');
-            const originalHTML = btn.innerHTML;
+        Pageclip.form(auditForm, {
+            onSubmit: function () {
+                errorBox.classList.add('hidden');
+            },
+            onResponse: function (error) {
+                if (error) {
+                    console.error('Erro ao enviar formulário CFTV pelo Pageclip:', error);
+                    errorBox.classList.remove('hidden');
+                    return false;
+                }
 
-            btn.disabled = true;
-            btn.innerHTML = `<span class="font-mono text-sm">Enviando diagnóstico...</span>`;
-
-            const payload = {
-                nome: document.getElementById('nome').value,
-                email: document.getElementById('email').value,
-                empresa: document.getElementById('empresa').value,
-                telefone: document.getElementById('telefone').value,
-                gargalo: document.getElementById('gargalo').value,
-                origem: 'landing_page_smart_totem',
-                timestamp: new Date().toISOString()
-            };
-
-            try {
-                // Descomente e substitua pela URL do seu nó Webhook no n8n:
-                // const webhookUrl = 'https://seu-n8n.labs.recife.br/webhook/smart-totem-diagnostico';
-                // await fetch(webhookUrl, {
-                //     method: 'POST',
-                //     headers: { 'Content-Type': 'application/json' },
-                //     body: JSON.stringify(payload)
-                // });
-
-                // Simulação visual de envio (800ms)
-                await new Promise(resolve => setTimeout(resolve, 800));
-                console.log('Payload pronto para n8n:', payload);
-
-                document.getElementById('auditForm').classList.add('hidden');
+                auditForm.classList.add('hidden');
                 document.getElementById('successBox').classList.remove('hidden');
-            } catch (error) {
-                console.error('Erro ao enviar:', error);
-                btn.disabled = false;
-                btn.innerHTML = originalHTML;
+                return false;
             }
         });
     </script>

@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Recife Labs — Hardware Open-Source para E-Bikes & Cidades Inteligentes</title>
+    <link rel="stylesheet" href="https://s.pageclip.co/v1/pageclip.css" media="screen">
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts: Inter e JetBrains Mono -->
@@ -306,8 +307,10 @@
                     </p>
                 </div>
 
-                <!-- Interactive Form ready for n8n Webhook -->
-                <form id="leadForm" class="relative z-10 space-y-5 max-w-xl mx-auto">
+                <!-- Interactive Pageclip form -->
+                <form id="leadForm" action="https://send.pageclip.co/NDXDVliVQjHPvpTfxPjL7RDyMtoYZzPI/gps-recifelabs" method="post" class="relative z-10 space-y-5 max-w-xl mx-auto">
+                    <input type="hidden" name="subject" value="Novo contato - GPS Recife Labs">
+                    <input type="hidden" name="origem" value="landing_page_gps">
                     <div class="grid sm:grid-cols-2 gap-5">
                         <div>
                             <label for="nome" class="block text-sm font-medium text-slate-300 mb-2">Nome</label>
@@ -335,15 +338,19 @@
                     </div>
 
                     <button type="submit" id="submitBtn"
-                        class="w-full py-4 px-6 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-[#0B0F19] font-bold text-base transition-all shadow-lg shadow-cyan-500/20 flex items-center justify-center gap-2 cursor-pointer">
+                        class="pageclip-form__submit pageclip-form__submit--dark-loader w-full py-4 px-6 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-[#0B0F19] font-bold text-base transition-all shadow-lg shadow-cyan-500/20 flex items-center justify-center gap-2 cursor-pointer">
                         <span>Assinar a Newsletter & Receber Blueprint</span>
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
                     </button>
 
                     <p class="text-center font-mono text-[11px] text-slate-500">
-                        Sem spam. Seus dados são processados com segurança via infraestrutura própria.
+                        Seus dados serão registrados pelo Pageclip e identificados como contato da página GPS.
                     </p>
                 </form>
+
+                <div id="errorBox" role="alert" class="hidden relative z-10 max-w-xl mx-auto text-center p-4 rounded-xl bg-red-500/10 border border-red-500/30 text-red-300">
+                    Não foi possível enviar seus dados. Tente novamente em instantes.
+                </div>
 
                 <!-- Success Confirmation Message (Hidden by default) -->
                 <div id="successBox" class="hidden relative z-10 max-w-xl mx-auto text-center p-8 rounded-2xl bg-emerald-500/10 border border-emerald-500/30">
@@ -352,10 +359,10 @@
                     </div>
                     <h3 class="text-xl font-bold text-white mb-2">Conexão estabelecida com sucesso!</h3>
                     <p class="text-slate-300 text-sm mb-4">
-                        Seus dados foram enviados para a nossa fila de automação. Em instantes você receberá o <strong class="text-emerald-400">Blueprint Técnico</strong> no seu e-mail.
+                        Seus dados foram registrados com segurança pelo Pageclip. Obrigado pelo interesse no <strong class="text-emerald-400">Blueprint Técnico</strong>.
                     </p>
                     <div class="inline-block font-mono text-xs text-emerald-400 bg-[#0B0F19] px-3 py-1.5 rounded-lg border border-emerald-500/20">
-                        STATUS: 200 OK • n8n Webhook Dispatched
+                        STATUS: RECEBIDO • PAGECLIP
                     </div>
                 </div>
             </div>
@@ -380,47 +387,25 @@
         </div>
     </footer>
 
-    <!-- Script para integração pronta com Webhook do n8n -->
+    <script src="https://s.pageclip.co/v1/pageclip.js" charset="utf-8"></script>
     <script>
-        document.getElementById('leadForm').addEventListener('submit', async function (e) {
-            e.preventDefault();
+        const leadForm = document.getElementById('leadForm');
+        const errorBox = document.getElementById('errorBox');
 
-            const btn = document.getElementById('submitBtn');
-            const originalText = btn.innerHTML;
-            
-            // Estado de carregamento
-            btn.disabled = true;
-            btn.innerHTML = `<span class="font-mono text-sm">Enviando para o laboratório...</span>`;
+        Pageclip.form(leadForm, {
+            onSubmit: function () {
+                errorBox.classList.add('hidden');
+            },
+            onResponse: function (error) {
+                if (error) {
+                    console.error('Erro ao enviar formulário GPS pelo Pageclip:', error);
+                    errorBox.classList.remove('hidden');
+                    return false;
+                }
 
-            const payload = {
-                nome: document.getElementById('nome').value,
-                email: document.getElementById('email').value,
-                desafio: document.getElementById('desafio').value,
-                origem: 'landing_page_ebike_tracker',
-                timestamp: new Date().toISOString()
-            };
-
-            try {
-                // Substitua a URL abaixo pela URL do seu nó Webhook no n8n quando ativar a automação:
-                // const webhookUrl = 'https://seu-n8n.labs.recife.br/webhook/newsletter-ebike';
-                // await fetch(webhookUrl, {
-                //     method: 'POST',
-                //     headers: { 'Content-Type': 'application/json' },
-                //     body: JSON.stringify(payload)
-                // });
-
-                // Simulação visual de resposta rápida do webhook (800ms)
-                await new Promise(resolve => setTimeout(resolve, 800));
-
-                console.log('Payload pronto para n8n:', payload);
-
-                // Exibe confirmação de sucesso
-                document.getElementById('leadForm').classList.add('hidden');
+                leadForm.classList.add('hidden');
                 document.getElementById('successBox').classList.remove('hidden');
-            } catch (error) {
-                console.error('Erro ao enviar:', error);
-                btn.disabled = false;
-                btn.innerHTML = originalText;
+                return false;
             }
         });
     </script>
