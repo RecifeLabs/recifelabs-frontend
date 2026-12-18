@@ -1,9 +1,9 @@
 # Recife Labs IoT Starter
 
-Aplicação de demonstração para controlar o LED integrado de um ESP32 pelo
-navegador, usando MQTT e WebSockets. O projeto também monitora a presença do
-ESP32 por meio de um identificador baseado no endereço MAC, heartbeat e Last
-Will and Testament (LWT).
+Aplicação de demonstração para controlar o LED integrado e um ventilador ligado
+a um módulo de relé do ESP32 pelo navegador, usando MQTT e WebSockets. O projeto
+também monitora a presença do ESP32 por meio de um identificador baseado no
+endereço MAC, heartbeat e Last Will and Testament (LWT).
 
 ## Como funciona
 
@@ -12,7 +12,7 @@ Navegador
   ├─ HTTP → server.js
   │          └─ entrega public/index.html e /api/network-info
   └─ WSS → broker.emqx.io
-             ├─ tópico de comandos → ESP32
+             ├─ tópico de comandos (LED e relé) → ESP32
              └─ tópico de presença  → Navegador
 
 ESP32
@@ -42,6 +42,8 @@ iot-starter/
 - Arduino IDE com suporte à placa ESP32
 - Biblioteca `PubSubClient` instalada na Arduino IDE
 - ESP32 DevKit ou placa compatível
+- Módulo de relé Keyestudio compatível com sinal lógico de 3,3 V
+- Ventilador e fonte adequados aos limites elétricos dos contatos do relé
 - Wi-Fi com acesso à internet
 
 ## Executar localmente
@@ -71,7 +73,17 @@ const char* WIFI_PASSWORD = "SUA_SENHA_WIFI";
 ```
 
 Use a placa `ESP32 Dev Module` e o Monitor Serial em `115200` baud. O firmware
-exibe o MAC usado como identificador do dispositivo e o estado da conexão.
+exibe o MAC usado como identificador do dispositivo e o estado da conexão. O
+LED integrado usa GPIO 2; o sinal do relé usa GPIO 4 e está configurado como
+ativo em nível baixo. Se o seu módulo for ativo em nível alto, ajuste
+`RELAY_ON_LEVEL` e `RELAY_OFF_LEVEL` no firmware.
+
+Ligue o pino de sinal do módulo ao GPIO 4 e conecte alimentação e terra conforme
+as especificações do módulo. Confirme que a entrada do relé reconhece o nível
+lógico de 3,3 V do ESP32. O ventilador deve ser alimentado pelo circuito
+comutado dos contatos do relé, nunca diretamente por um pino do ESP32. Verifique
+a tensão e a corrente máximas indicadas no relé e use isolamento apropriado;
+cargas ligadas à rede elétrica devem ser instaladas por profissional habilitado.
 
 ## MQTT e presença do dispositivo
 
@@ -82,6 +94,7 @@ Configuração padrão:
 | Broker MQTT do ESP32 | `broker.emqx.io:1883` |
 | Broker MQTT do navegador | `wss://broker.emqx.io:8084/mqtt` |
 | Comandos do LED ESP32 | `recifelabs/iot/esp32/led` |
+| Comandos do relé/ventilador ESP32 | `recifelabs/iot/esp32/led` (mesmo payload) |
 | Presença do ESP32 | `recifelabs/iot/esp32/status/<MAC>` |
 | Comandos do LED ESP8266 | `recifelabs/iot/esp8266/led` |
 | Presença do ESP8266 | `recifelabs/iot/esp8266/status/<MAC>` |
@@ -113,35 +126,23 @@ e acende a bolinha verde. Cada dispositivo aparece em uma lista separada e pode
 ser selecionado para envio de comandos ao tópico correspondente. Se nenhum
 sinal chegar por 15 segundos, o dispositivo é exibido como desconectado.
 
-Os comandos publicados pelo botão têm este formato:
+Os comandos publicados pelos controles incluem os estados do LED e do relé. O
+firmware aplica apenas as saídas presentes no payload, permitindo manter
+compatibilidade com comandos antigos que contenham somente `led`:
 
 ```json
 {
   "led": "ON",
+  "relay": "OFF",
   "source": "web-client",
   "timestamp": 1730000000000
 }
 ```
 
-O último comando do LED é publicado com `retain=true`, permitindo que novos
-clientes recebam o estado mais recente.
-
-## Protocolo OsmAnd do Traccar
-
-Os dois firmwares (`arduino-ide/sketch_curso-iot-start.ino` e
-`arduino-ide/sketch_curso-iot-start-esp8266.ino`) enviam uma posição fixa para
-o endpoint OsmAnd do Traccar. O identificador enviado no parâmetro `id` é o MAC
-da placa sem os dois-pontos:
-
-```text
-http://TRACCAR_HOST:5055/?id=AABBCCDDEEFF&timestamp=1763576000&lat=-8.047600&lon=-34.877000&speed=0.0&altitude=0.0
-```
-
-Antes de gravar o firmware, configure `TRACCAR_SERVER_URL` com o endereço do
-Traccar (`http://TRACCAR_HOST:5055/` para porta OsmAnd sem TLS) e ajuste
-`FIXED_LATITUDE` e `FIXED_LONGITUDE` se necessário. A cada
-heartbeat, a placa publica `traccarConnected: true` quando recebe uma resposta
-HTTP de sucesso do Traccar. O frontend exibe esse estado em cada dispositivo.
+O último comando é publicado com `retain=true`, permitindo que o ESP32 e novos
+clientes recebam os estados mais recentes do LED e do relé. O controle do relé
+na interface é habilitado somente quando um ESP32 está selecionado; o firmware
+ESP8266 continua oferecendo apenas o controle de LED.
 
 ## API do servidor
 

@@ -62,6 +62,17 @@
       border-color: #7dd3fc;
       box-shadow: 0 0 30px #38bdf8;
     }
+    .relay-indicator {
+      min-height: 18px;
+      margin: 0 auto 12px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+    .relay-indicator.on { color: var(--accent); }
+    .controls {
+      display: grid;
+      gap: 8px;
+    }
     button {
       width: 100%;
       padding: 14px;
@@ -75,6 +86,7 @@
       color: #0b0f19;
       transition: opacity 0.2s;
     }
+    .relay-button { background: #38bdf8; }
     button:disabled { opacity: 0.4; cursor: not-allowed; }
     .qr-section {
       margin-top: 28px;
@@ -154,13 +166,17 @@
 <body>
   <div class="container">
     <span class="badge">recife-labs://telemetry</span>
-    <h1>Controle LED D2</h1>
-    <p>Comunicação via MQTT sobre WebSocket</p>
+    <h1>Controle de LED e ventilador</h1>
+    <p>LED D2 e relé via MQTT sobre WebSocket</p>
 
     <!-- Representação visual do LED físico -->
     <div id="ledVisual" class="led-indicator"></div>
 
-    <button id="toggleBtn" disabled>Conectando ao Broker...</button>
+    <div id="relayVisual" class="relay-indicator">Ventilador desligado</div>
+    <div class="controls">
+      <button id="toggleBtn" disabled>Conectando ao Broker...</button>
+      <button id="relayToggleBtn" class="relay-button" disabled>Ventilador desligado</button>
+    </div>
     <div id="statusText" class="status">Status: Inicializando...</div>
     <div class="device-status">
       <span id="deviceStatusText">Dispositivos: aguardando sinal</span>
@@ -184,8 +200,11 @@
     let BROKER_URL = DEFAULT_BROKER_URL;
 
     let ledState = false;
+    let relayState = false;
     const toggleBtn = document.getElementById('toggleBtn');
+    const relayToggleBtn = document.getElementById('relayToggleBtn');
     const ledVisual = document.getElementById('ledVisual');
+    const relayVisual = document.getElementById('relayVisual');
     const statusText = document.getElementById('statusText');
     const deviceStatusText = document.getElementById('deviceStatusText');
     const deviceList = document.getElementById('deviceList');
@@ -206,6 +225,7 @@
     let DEVICE_TOPICS = DEFAULT_DEVICE_TOPICS;
     const devices = new Map();
     const ledStates = new Map();
+    const relayStates = new Map();
     let selectedDeviceKey = '';
 
     // 1. Usa o endereço público pelo qual esta página foi acessada.
@@ -225,6 +245,7 @@
       client.on('connect', () => {
         statusText.innerText = 'Status: Conectado via WebSocket';
         toggleBtn.disabled = devices.size === 0;
+        relayToggleBtn.disabled = true;
         updateUI();
 
         // Assina os comandos de LED e a presença dos dispositivos ESP32/ESP8266
@@ -237,6 +258,7 @@
       client.on('error', (error) => {
         statusText.innerText = `Status: Erro MQTT - ${error.message}`;
         toggleBtn.disabled = true;
+        relayToggleBtn.disabled = true;
         console.error('Falha na conexão MQTT:', error);
       });
 
@@ -249,9 +271,15 @@
         if (ledDeviceType) {
           try {
             const payload = JSON.parse(message.toString());
-            ledStates.set(ledDeviceType[0], payload.led === 'ON');
+            if (payload.led === 'ON' || payload.led === 'OFF') {
+              ledStates.set(ledDeviceType[0], payload.led === 'ON');
+            }
+            if (payload.relay === 'ON' || payload.relay === 'OFF') {
+              relayStates.set(ledDeviceType[0], payload.relay === 'ON');
+            }
             if (getSelectedDeviceType() === ledDeviceType[0]) {
               ledState = ledStates.get(ledDeviceType[0]) || false;
+              relayState = relayStates.get(ledDeviceType[0]) || false;
             }
             updateDeviceList();
             updateUI();
@@ -282,7 +310,6 @@
             deviceType,
             deviceId,
             status: deviceStatus,
-            traccarConnected: deviceStatus === 'online' && payload.traccarConnected === true,
             lastSignal: Date.now()
           });
           updateDeviceList();
@@ -305,22 +332,36 @@
         }
       }, 1000);
 
-    // 4. Publica o comando MQTT para a placa selecionada
+    // 4. Publica o estado das saidas para a placa selecionada
       toggleBtn.addEventListener('click', () => {
       const selectedDeviceType = getSelectedDeviceType();
       if (!selectedDeviceType) {
         return;
       }
-      const nextState = !ledState ? 'ON' : 'OFF';
       const payload = JSON.stringify({
-        led: nextState,
+        led: ledState ? 'OFF' : 'ON',
+        relay: relayState ? 'ON' : 'OFF',
         source: 'web-client',
         timestamp: Date.now()
-        });
+      });
 
       // Publica com retain=true para manter o último estado salvo no broker
       client.publish(DEVICE_TOPICS[selectedDeviceType].led, payload, { qos: 1, retain: true });
     });
+
+      relayToggleBtn.addEventListener('click', () => {
+        const selectedDeviceType = getSelectedDeviceType();
+        if (selectedDeviceType !== 'esp32') {
+          return;
+        }
+        const payload = JSON.stringify({
+          led: ledState ? 'ON' : 'OFF',
+          relay: relayState ? 'OFF' : 'ON',
+          source: 'web-client',
+          timestamp: Date.now()
+        });
+        client.publish(DEVICE_TOPICS[selectedDeviceType].led, payload, { qos: 1, retain: true });
+      });
     }
 
     fetch('/api/network-info')
@@ -357,6 +398,8 @@
       });
 
     function updateUI() {
+      const selectedDevice = devices.get(selectedDeviceKey);
+      const deviceOnline = selectedDevice?.status === 'online';
       if (ledState) {
         ledVisual.classList.add('on');
         toggleBtn.innerText = 'DESLIGAR LED D2';
@@ -364,6 +407,11 @@
         ledVisual.classList.remove('on');
         toggleBtn.innerText = 'LIGAR LED D2';
       }
+      relayVisual.classList.toggle('on', relayState);
+      relayVisual.innerText = relayState ? 'Ventilador ligado' : 'Ventilador desligado';
+      relayToggleBtn.innerText = relayState ? 'DESLIGAR VENTILADOR' : 'LIGAR VENTILADOR';
+      toggleBtn.disabled = !deviceOnline;
+      relayToggleBtn.disabled = !deviceOnline || getSelectedDeviceType() !== 'esp32';
     }
 
     function getSelectedDeviceType() {
@@ -381,7 +429,9 @@
         deviceStatusText.innerText = 'Dispositivos: aguardando sinal';
         selectedDeviceKey = '';
         toggleBtn.disabled = true;
+        relayToggleBtn.disabled = true;
         ledState = false;
+        relayState = false;
         updateUI();
         return;
       }
@@ -414,10 +464,7 @@
 
         const meta = document.createElement('span');
         meta.className = 'device-meta';
-        const traccarStatus = device.status === 'online' && device.traccarConnected
-          ? 'Conectado'
-          : 'Desconectado';
-        meta.innerText = `${device.status === 'online' ? 'Conectado' : 'Desconectado'} · Traccar: ${traccarStatus}`;
+        meta.innerText = device.status === 'online' ? 'Conectado' : 'Desconectado';
 
         const radio = document.createElement('input');
         radio.className = 'device-radio';
@@ -429,6 +476,7 @@
         radio.addEventListener('change', () => {
           selectedDeviceKey = radio.value;
           ledState = ledStates.get(getSelectedDeviceType()) || false;
+          relayState = relayStates.get(getSelectedDeviceType()) || false;
           updateDeviceList();
         });
         item.addEventListener('click', event => {
@@ -452,7 +500,9 @@
       ledState = selectedDevice?.status === 'online'
         ? ledStates.get(selectedDeviceType) || false
         : false;
-      toggleBtn.disabled = !selectedDevice || selectedDevice.status !== 'online';
+      relayState = selectedDevice?.status === 'online'
+        ? relayStates.get(selectedDeviceType) || false
+        : false;
       deviceStatusText.innerText =
         `${orderedDevices.length} dispositivo(s) identificado(s), ${onlineCount} conectado(s)`;
       updateUI();
