@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Conheça o Smart Totem Recife Labs: monitoramento por câmeras 360°, sistema Linux, acesso remoto e backup em nuvem para empresas e cidades inteligentes.">
+    <meta name="author" content="Recife Labs">
+    <meta name="robots" content="index, follow, max-image-preview:large">
+    <meta name="theme-color" content="#0a0d12">
+    <link rel="canonical" href="https://labs.recife.br/cftv/">
+    <link rel="icon" type="image/png" sizes="512x512" href="https://labs.recife.br/src/assets/site-logo.png">
+    <link rel="apple-touch-icon" href="https://labs.recife.br/src/assets/site-logo.png">
+
+    <title>Smart Totem CFTV Recife Labs | Câmeras 360°, Linux e Cloud</title>
+
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="pt_BR">
+    <meta property="og:site_name" content="Recife Labs">
+    <meta property="og:url" content="https://labs.recife.br/cftv/">
+    <meta property="og:title" content="Smart Totem CFTV Recife Labs | Segurança 360° com Linux e Cloud">
+    <meta property="og:description" content="Monitoramento por câmeras 360°, acesso remoto e backup em nuvem. Conheça o Smart Totem da Recife Labs para empresas e cidades inteligentes.">
+    <meta property="og:image" content="https://labs.recife.br/cftv/totem-cftv.png">
+    <meta property="og:image:type" content="image/png">
+    <meta property="og:image:width" content="1344">
+    <meta property="og:image:height" content="756">
+    <meta property="og:image:alt" content="Smart Totem Recife Labs com câmeras, instalado na orla do Recife.">
+
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:url" content="https://labs.recife.br/cftv/">
+    <meta name="twitter:title" content="Smart Totem CFTV Recife Labs | Segurança 360° com Linux e Cloud">
+    <meta name="twitter:description" content="Monitoramento por câmeras 360°, acesso remoto e backup em nuvem. Conheça o Smart Totem da Recife Labs.">
+    <meta name="twitter:image" content="https://labs.recife.br/cftv/totem-cftv.png">
+    <meta name="twitter:image:alt" content="Smart Totem Recife Labs com câmeras, instalado na orla do Recife.">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter e JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        lab: {
+                            bg: '#0a0d12',
+                            card: '#11161f',
+                            border: '#1e293b',
+                        },
+                        emerald: {
+                            400: '#34d399',
+                            500: '#10b981',
+                        },
+                        cyan: {
+                            400: '#22d3ee',
+                            500: '#06b6d4',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #0a0d12;
+            color: #e2e8f0;
+        }
+        .bg-tech-grid {
+            background-size: 36px 36px;
+            background-image: linear-gradient(to right, rgba(6, 182, 212, 0.045) 1px, transparent 1px),
+                              linear-gradient(to bottom, rgba(6, 182, 212, 0.045) 1px, transparent 1px);
+        }
+        .glow-emerald {
+            box-shadow: 0 0 18px rgba(16, 185, 129, 0.25);
+        }
+        .glow-cyan {
+            box-shadow: 0 0 28px rgba(6, 182, 212, 0.14);
+        }
+    </style>
+</head>
+<body class="font-sans antialiased selection:bg-emerald-500/30 selection:text-emerald-200 overflow-x-hidden">
+
+    <!-- Background Grid & Subtle Ambient Glows -->
+    <div class="fixed inset-0 bg-tech-grid pointer-events-none z-0"></div>
+    <div class="fixed top-0 left-1/4 w-96 h-96 bg-emerald-500/8 rounded-full blur-[130px] pointer-events-none z-0"></div>
+    <div class="fixed bottom-0 right-1/4 w-96 h-96 bg-cyan-500/8 rounded-full blur-[130px] pointer-events-none z-0"></div>
+
+    <!-- Top Navbar -->
+    <header class="sticky top-0 z-50 backdrop-blur-md bg-[#0a0d12]/85 border-b border-[#1e293b]">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+            <!-- Brand Logo + Monospace Badge -->
+            <a href="#" class="flex items-center gap-3 group">
+                <div class="relative flex h-3 w-3">
+                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                    <span class="relative inline-flex rounded-full h-3 w-3 bg-emerald-500 glow-emerald"></span>
+                </div>
+                <span class="font-mono font-bold text-base sm:text-lg tracking-wider text-white group-hover:text-emerald-400 transition-colors">
+                    RECIFE <span class="text-cyan-400">LABS</span>
+                </span>
+                <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded bg-[#11161f] border border-[#1e293b] font-mono text-[11px] text-emerald-400">
+                    // SMART TOTEM
+                </span>
+            </a>
+
+            <!-- Desktop Navigation -->
+            <nav class="hidden md:flex items-center gap-7 text-sm font-medium text-slate-300">
+                <a href="#problema" class="hover:text-cyan-400 transition-colors">O Problema</a>
+                <a href="#arquitetura" class="hover:text-cyan-400 transition-colors">Arquitetura</a>
+                <a href="#backup" class="hover:text-cyan-400 transition-colors">Backup em Nuvem</a>
+                <a href="#diagnostico" class="hover:text-cyan-400 transition-colors">Diagnóstico</a>
+            </nav>
+
+            <!-- Navbar CTA -->
+            <a href="#diagnostico" class="inline-flex items-center justify-center px-4 py-2.5 text-sm font-semibold text-[#0a0d12] bg-emerald-500 hover:bg-emerald-400 rounded-lg transition-all shadow-lg shadow-emerald-500/20">
+                Auditoria Gratuita
+            </a>
+        </div>
+    </header>
+
+    <main class="relative z-10">
+
+        <!-- Hero Section -->
+        <section class="pt-14 pb-20 lg:pt-24 lg:pb-28 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+            <div class="grid lg:grid-cols-12 gap-12 lg:gap-10 items-center">
+
+                <!-- Left Copy -->
+                <div class="lg:col-span-6 space-y-7">
+                    <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#11161f] border border-cyan-500/30 font-mono text-xs text-cyan-400 tracking-wide">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                        SEGURANÇA ABERTA • HARDWARE + LINUX + CLOUD
+                    </div>
+
+                    <h1 class="text-3xl sm:text-5xl lg:text-[3.35rem] font-extrabold tracking-tight text-white leading-[1.12]">
+                        Câmera que só grava depois do prejuízo não é segurança.
+                        <span class="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-cyan-400 block mt-2">
+                            É arquivo morto.
+                        </span>
+                    </h1>
+
+                    <p class="text-base sm:text-lg text-slate-300 leading-relaxed max-w-2xl">
+                        Chega de terceirizar sua proteção para empresas que somem quando o HD falha ou o link cai. A Recife Labs entrega o <strong class="text-white">Smart Totem</strong> completo: do hardware e automação local até o acesso remoto e backup em nuvem.
+                    </p>
+
+                    <div class="flex flex-col sm:flex-row gap-4 pt-1">
+                        <a href="#diagnostico" class="inline-flex items-center justify-center px-6 py-3.5 text-base font-bold text-[#0a0d12] bg-emerald-500 hover:bg-emerald-400 rounded-xl transition-all shadow-lg shadow-emerald-500/20 text-center">
+                            Quero uma auditoria da minha segurança
+                            <svg class="w-5 h-5 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+                        </a>
+                        <a href="#problema" class="inline-flex items-center justify-center px-6 py-3.5 text-base font-semibold text-slate-200 bg-[#11161f] hover:bg-slate-800 border border-[#1e293b] rounded-xl transition-all text-center">
+                            Ver por que o modelo atual falha
+                        </a>
+                    </div>
+
+                    <!-- Terminal Quick Telemetry Specs -->
+                    <div class="pt-5 flex flex-wrap items-center gap-x-6 gap-y-2 font-mono text-xs text-slate-400 border-t border-[#1e293b]">
+                        <div class="flex items-center gap-2"><span class="text-emerald-400">✓</span> Visão 360° Real</div>
+                        <div class="flex items-center gap-2"><span class="text-emerald-400">✓</span> Cloud Backup Off-site</div>
+                        <div class="flex items-center gap-2"><span class="text-emerald-400">✓</span> Monitoramento 24/7 via Linux</div>
+                    </div>
+                </div>
+
+                <!-- Right Showcase: Smart Totem Photo + Technical SVG Fallback -->
+                <div class="lg:col-span-6">
+                    <div class="relative rounded-2xl bg-[#11161f] border border-[#1e293b] p-3 sm:p-4 glow-cyan">
+                        <!-- Top Terminal Window Bar -->
+                        <div class="flex items-center justify-between px-3 py-2 mb-3 rounded-lg bg-[#0a0d12] border border-[#1e293b] font-mono text-xs">
+                            <div class="flex items-center gap-2">
+                                <span class="w-2.5 h-2.5 rounded-full bg-slate-700"></span>
+                                <span class="w-2.5 h-2.5 rounded-full bg-slate-700"></span>
+                                <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+                                <span class="ml-1.5 text-slate-400">recife-labs@smart-totem-360:~#</span>
+                            </div>
+                            <span class="text-emerald-400 flex items-center gap-1.5">
+                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                                CLOUD SYNC OK
+                            </span>
+                        </div>
+
+                        <!-- Product image, alongside its description in the hero section -->
+                        <div class="relative rounded-xl overflow-hidden bg-[#0a0d12] border border-[#1e293b] aspect-[16/10]">
+                            <img
+                                src="totem-cftv.png"
+                                alt="Totem inteligente de câmeras Recife Labs instalado na orla do Recife."
+                                class="w-full h-full object-cover"
+                            >
+                        </div>
+
+                        <!-- Bottom Status Strip -->
+                        <div class="grid grid-cols-3 gap-2 mt-3 font-mono text-[11px] sm:text-xs">
+                            <div class="bg-[#0a0d12] border border-[#1e293b] rounded-lg p-2.5 text-center">
+                                <div class="text-slate-500">COBERTURA</div>
+                                <div class="text-cyan-400 font-semibold">4x Câmeras 360°</div>
+                            </div>
+                            <div class="bg-[#0a0d12] border border-[#1e293b] rounded-lg p-2.5 text-center">
+                                <div class="text-slate-500">SISTEMA</div>
+                                <div class="text-emerald-400 font-semibold">Linux Embedded</div>
+                            </div>
+                            <div class="bg-[#0a0d12] border border-[#1e293b] rounded-lg p-2.5 text-center">
+                                <div class="text-slate-500">BACKUP</div>
+                                <div class="text-slate-200 font-semibold">Cloud Off-Site</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- Section: A Realidade do Comércio (Critical Comparison) -->
+        <section id="problema" class="py-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+            <div class="text-center max-w-3xl mx-auto mb-14">
+                <span class="font-mono text-xs font-semibold tracking-widest text-cyan-400 uppercase">// A Realidade do Comércio</span>
+                <h2 class="mt-3 text-3xl sm:text-4xl font-bold text-white">Por que tantos comerciantes descobrem a falha tarde demais?</h2>
+                <p class="mt-4 text-slate-400 text-base sm:text-lg">
+                    A maioria das instalações comuns é montada para cumprir tabela e desaparecer depois da venda. Compare o modelo tradicional com a engenharia da Recife Labs:
+                </p>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-8">
+                <!-- Modelo Tradicional (Quebrado) -->
+                <div class="rounded-2xl bg-[#11161f] border border-red-500/30 p-8 relative overflow-hidden">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-red-500/10 border border-red-500/30 font-mono text-xs text-red-400 mb-6">
+                        ✕ MODELO TRADICIONAL (QUEBRADO)
+                    </div>
+                    <ul class="space-y-4 text-slate-300">
+                        <li class="flex items-start gap-3">
+                            <span class="text-red-400 font-mono mt-0.5">[!]</span>
+                            <span><strong class="text-white">DVR trancado no fundo da loja</strong> que o invasor desconecta ou leva junto no furto.</span>
+                        </li>
+                        <li class="flex items-start gap-3">
+                            <span class="text-red-400 font-mono mt-0.5">[!]</span>
+                            <span><strong class="text-white">Contratos engessados</strong> com equipamentos fechados que você não controla nem consegue auditar.</span>
+                        </li>
+                        <li class="flex items-start gap-3">
+                            <span class="text-red-400 font-mono mt-0.5">[!]</span>
+                            <span><strong class="text-white">Ninguém avisa quando para de gravar:</strong> você só descobre que o HD queimou quando precisa da imagem.</span>
+                        </li>
+                        <li class="flex items-start gap-3">
+                            <span class="text-red-400 font-mono mt-0.5">[!]</span>
+                            <span><strong class="text-white">Zero integração com automação</strong> de iluminação, portões, travas eletrônicas ou alertas inteligentes.</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Padrão Recife Labs (End-to-End) -->
+                <div class="rounded-2xl bg-[#11161f] border border-emerald-500/40 p-8 relative overflow-hidden glow-emerald">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-emerald-500/10 border border-emerald-500/30 font-mono text-xs text-emerald-400 mb-6">
+                        ✓ PADRÃO RECIFE LABS (END-TO-END)
+                    </div>
+                    <ul class="space-y-4 text-slate-200">
+                        <li class="flex items-start gap-3">
+                            <span class="text-emerald-400 font-mono mt-0.5">[✓]</span>
+                            <span><strong class="text-white">Hardware próprio monitorado 24/7 via Linux</strong> com telemetria de saúde, rede e armazenamento em tempo real.</span>
+                        </li>
+                        <li class="flex items-start gap-3">
+                            <span class="text-emerald-400 font-mono mt-0.5">[✓]</span>
+                            <span><strong class="text-white">Backup redundante em nuvem (Cloud Backup)</strong> fora do local físico — a evidência continua salva mesmo sem energia.</span>
+                        </li>
+                        <li class="flex items-start gap-3">
+                            <span class="text-emerald-400 font-mono mt-0.5">[✓]</span>
+                            <span><strong class="text-white">Alertas proativos em tempo real</strong> se qualquer câmera, cabo ou link oscilar antes que vire prejuízo.</span>
+                        </li>
+                        <li class="flex items-start gap-3">
+                            <span class="text-emerald-400 font-mono mt-0.5">[✓]</span>
+                            <span><strong class="text-white">Controle de acesso e automação unificados</strong> sob um único suporte que domina eletrônica, rede e nuvem.</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section: Da Automação de Hardware à Cloud (4 Technical Pillars) -->
+        <section id="arquitetura" class="py-20 bg-[#11161f]/50 border-y border-[#1e293b] px-4 sm:px-6 lg:px-8">
+            <div class="max-w-7xl mx-auto">
+                <div class="text-center max-w-3xl mx-auto mb-16">
+                    <span class="font-mono text-xs font-semibold tracking-widest text-emerald-400 uppercase">// Arquitetura Completa</span>
+                    <h2 class="mt-3 text-3xl sm:text-4xl font-bold text-white">Da Automação de Hardware à Cloud</h2>
+                    <p class="mt-4 text-slate-400 text-lg">
+                        Projetado para comerciantes que exigem controle total sobre a própria segurança física e digital.
+                    </p>
+                </div>
+
+                <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                    <!-- Pillar 1 -->
+                    <div class="group rounded-2xl bg-[#0a0d12] border border-[#1e293b] hover:border-cyan-500/50 p-7 transition-all duration-300">
+                        <div class="font-mono text-xs text-cyan-400 mb-3">01. HARDWARE</div>
+                        <h3 class="text-lg font-bold text-white mb-3">Visão 360° com Totem Industrial</h3>
+                        <p class="text-sm text-slate-400 leading-relaxed">
+                            4 câmeras integradas em estrutura robusta preto fosco com LEDs de status e presença inibidora na fachada do comércio.
+                        </p>
+                    </div>
+
+                    <!-- Pillar 2 -->
+                    <div class="group rounded-2xl bg-[#0a0d12] border border-[#1e293b] hover:border-emerald-500/50 p-7 transition-all duration-300">
+                        <div class="font-mono text-xs text-emerald-400 mb-3">02. LINUX & AUTOMAÇÃO</div>
+                        <h3 class="text-lg font-bold text-white mb-3">Automação & Controle Local (Linux)</h3>
+                        <p class="text-sm text-slate-400 leading-relaxed">
+                            Gerenciamento inteligente de energia, sensores, portões/travas e monitoramento de saúde do equipamento sem depender de caixas pretas.
+                        </p>
+                    </div>
+
+                    <!-- Pillar 3 -->
+                    <div id="backup" class="group rounded-2xl bg-[#0a0d12] border border-[#1e293b] hover:border-cyan-500/50 p-7 transition-all duration-300">
+                        <div class="font-mono text-xs text-cyan-400 mb-3">03. CLOUD BACKUP</div>
+                        <h3 class="text-lg font-bold text-white mb-3">Backup em Nuvem Blindado</h3>
+                        <p class="text-sm text-slate-400 leading-relaxed">
+                            Gravações espelhadas fora da sua loja. Mesmo que cortem a energia ou levem o equipamento físico, a evidência está segura na nuvem.
+                        </p>
+                    </div>
+
+                    <!-- Pillar 4 -->
+                    <div class="group rounded-2xl bg-[#0a0d12] border border-[#1e293b] hover:border-emerald-500/50 p-7 transition-all duration-300">
+                        <div class="font-mono text-xs text-emerald-400 mb-3">04. END-TO-END</div>
+                        <h3 class="text-lg font-bold text-white mb-3">Suporte Único de Ponta a Ponta</h3>
+                        <p class="text-sm text-slate-400 leading-relaxed">
+                            Um só parceiro que domina a eletrônica, o rádio/rede, o sistema operacional e o servidor em nuvem.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Conversion / Lead Capture Form (n8n Ready) -->
+        <section id="diagnostico" class="py-24 px-4 sm:px-6 lg:px-8 max-w-4xl mx-auto">
+            <div class="rounded-3xl bg-gradient-to-b from-[#11161f] to-[#0a0d12] border border-[#1e293b] p-8 sm:p-12 shadow-2xl relative overflow-hidden">
+                <div class="absolute -top-24 -right-24 w-64 h-64 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none"></div>
+
+                <div class="relative z-10 text-center max-w-2xl mx-auto mb-10">
+                    <span class="font-mono text-xs text-cyan-400 tracking-wider uppercase">// Diagnóstico Técnico</span>
+                    <h2 class="mt-3 text-3xl sm:text-4xl font-bold text-white">
+                        Traga sua estrutura para a Recife Labs.
+                    </h2>
+                    <p class="mt-4 text-slate-300 text-base sm:text-lg">
+                        Preencha os dados do seu comércio para receber um diagnóstico técnico e integrar câmeras, acesso e nuvem em um só lugar.
+                    </p>
+                </div>
+
+                <!-- Form -->
+                <form id="auditForm" class="relative z-10 space-y-5 max-w-xl mx-auto">
+                    <div class="grid sm:grid-cols-2 gap-5">
+                        <div>
+                            <label for="nome" class="block text-sm font-medium text-slate-300 mb-2">Nome</label>
+                            <input type="text" id="nome" name="nome" required placeholder="Seu nome"
+                                class="w-full px-4 py-3 rounded-xl bg-[#0a0d12] border border-[#1e293b] text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 transition-colors">
+                        </div>
+                        <div>
+                            <label for="email" class="block text-sm font-medium text-slate-300 mb-2">E-mail corporativo</label>
+                            <input type="email" id="email" name="email" required placeholder="voce@seulocal.com.br"
+                                class="w-full px-4 py-3 rounded-xl bg-[#0a0d12] border border-[#1e293b] text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 transition-colors">
+                        </div>
+                    </div>
+
+                    <div class="grid sm:grid-cols-2 gap-5">
+                        <div>
+                            <label for="empresa" class="block text-sm font-medium text-slate-300 mb-2">Nome do comércio / Empresa</label>
+                            <input type="text" id="empresa" name="empresa" required placeholder="Ex: Mercado Boa Vista"
+                                class="w-full px-4 py-3 rounded-xl bg-[#0a0d12] border border-[#1e293b] text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 transition-colors">
+                        </div>
+                        <div>
+                            <label for="telefone" class="block text-sm font-medium text-slate-300 mb-2">Telefone / WhatsApp</label>
+                            <input type="tel" id="telefone" name="telefone" required placeholder="(81) 99999-9999"
+                                class="w-full px-4 py-3 rounded-xl bg-[#0a0d12] border border-[#1e293b] text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 transition-colors">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="gargalo" class="block text-sm font-medium text-slate-300 mb-2">Qual o seu maior gargalo hoje?</label>
+                        <select id="gargalo" name="gargalo" required
+                            class="w-full px-4 py-3 rounded-xl bg-[#0a0d12] border border-[#1e293b] text-white focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 transition-colors">
+                            <option value="" disabled selected class="text-slate-500">Selecione uma opção...</option>
+                            <option value="backup_nuvem">Backup em nuvem / Gravação segura</option>
+                            <option value="instalacao_totem">Instalação de Smart Totem 360°</option>
+                            <option value="acesso_remoto">Acesso remoto e monitoramento</option>
+                            <option value="substituir_empresa">Substituir empresa atual</option>
+                        </select>
+                    </div>
+
+                    <button type="submit" id="submitBtn"
+                        class="w-full py-4 px-6 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-[#0a0d12] font-bold text-base transition-all shadow-lg shadow-emerald-500/20 flex items-center justify-center gap-2 cursor-pointer">
+                        <span>Solicitar Diagnóstico Técnico</span>
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+                    </button>
+
+                    <p class="text-center font-mono text-[11px] text-slate-500">
+                        Seus dados são enviados diretamente para a engenharia da Recife Labs.
+                    </p>
+                </form>
+
+                <!-- Confirmation Box -->
+                <div id="successBox" class="hidden relative z-10 max-w-xl mx-auto text-center p-8 rounded-2xl bg-emerald-500/10 border border-emerald-500/30">
+                    <div class="w-14 h-14 mx-auto mb-4 rounded-full bg-emerald-500/20 flex items-center justify-center text-emerald-400">
+                        <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                    </div>
+                    <h3 class="text-xl font-bold text-white mb-2">Solicitação registrada com sucesso!</h3>
+                    <p class="text-slate-300 text-sm mb-4">
+                        Nossa equipe técnica recebeu os dados do seu comércio e entrará em contato para agendar o diagnóstico completo.
+                    </p>
+                    <div class="inline-block font-mono text-xs text-emerald-400 bg-[#0a0d12] px-3 py-1.5 rounded-lg border border-emerald-500/20">
+                        STATUS: 200 OK • n8n Webhook Ready
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-[#1e293b] bg-[#0a0d12] py-12 px-4 sm:px-6 lg:px-8 relative z-10">
+        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-6 text-center sm:text-left">
+            <div>
+                <div class="font-mono font-bold text-white tracking-wider">
+                    RECIFE LABS <span class="text-cyan-400">// HARDWARE • CLOUD • OPEN-SOURCE</span>
+                </div>
+                <a href="https://labs.recife.br" target="_blank" rel="noopener noreferrer" class="text-sm text-emerald-400 hover:text-emerald-300 transition-colors mt-1 inline-block">
+                    https://labs.recife.br
+                </a>
+            </div>
+            <div class="text-sm text-slate-500 font-mono">
+                Recife - PE • Copyright © 2026 Recife Labs.
+            </div>
+        </div>
+    </footer>
+
+    <!-- n8n Webhook Integration Script -->
+    <script>
+        document.getElementById('auditForm').addEventListener('submit', async function (e) {
+            e.preventDefault();
+
+            const btn = document.getElementById('submitBtn');
+            const originalHTML = btn.innerHTML;
+
+            btn.disabled = true;
+            btn.innerHTML = `<span class="font-mono text-sm">Enviando diagnóstico...</span>`;
+
+            const payload = {
+                nome: document.getElementById('nome').value,
+                email: document.getElementById('email').value,
+                empresa: document.getElementById('empresa').value,
+                telefone: document.getElementById('telefone').value,
+                gargalo: document.getElementById('gargalo').value,
+                origem: 'landing_page_smart_totem',
+                timestamp: new Date().toISOString()
+            };
+
+            try {
+                // Descomente e substitua pela URL do seu nó Webhook no n8n:
+                // const webhookUrl = 'https://seu-n8n.labs.recife.br/webhook/smart-totem-diagnostico';
+                // await fetch(webhookUrl, {
+                //     method: 'POST',
+                //     headers: { 'Content-Type': 'application/json' },
+                //     body: JSON.stringify(payload)
+                // });
+
+                // Simulação visual de envio (800ms)
+                await new Promise(resolve => setTimeout(resolve, 800));
+                console.log('Payload pronto para n8n:', payload);
+
+                document.getElementById('auditForm').classList.add('hidden');
+                document.getElementById('successBox').classList.remove('hidden');
+            } catch (error) {
+                console.error('Erro ao enviar:', error);
+                btn.disabled = false;
+                btn.innerHTML = originalHTML;
+            }
+        });
+    </script>
+</body>
+</html>
