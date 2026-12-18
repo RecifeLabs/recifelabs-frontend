@@ -324,9 +324,22 @@
                         </div>
                     </div>
 
+                    <div class="grid sm:grid-cols-2 gap-5">
+                        <div>
+                            <label for="empresa" class="block text-sm font-medium text-slate-300 mb-2">Empresa / organização</label>
+                            <input type="text" id="empresa" name="empresa" required placeholder="Nome da empresa ou organização"
+                                class="w-full px-4 py-3 rounded-xl bg-[#0B0F19] border border-slate-700 text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500 focus:ring-1 focus:ring-cyan-500 transition-colors">
+                        </div>
+                        <div>
+                            <label for="telefone" class="block text-sm font-medium text-slate-300 mb-2">Telefone / WhatsApp</label>
+                            <input type="tel" id="telefone" name="telefone" required inputmode="tel" autocomplete="tel" placeholder="(81) 99999-9999"
+                                class="w-full px-4 py-3 rounded-xl bg-[#0B0F19] border border-slate-700 text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500 focus:ring-1 focus:ring-cyan-500 transition-colors">
+                        </div>
+                    </div>
+
                     <div>
-                        <label for="desafio" class="block text-sm font-medium text-slate-300 mb-2">Tamanho da operação / desafio</label>
-                        <select id="desafio" name="desafio" required
+                        <label for="necessidade" class="block text-sm font-medium text-slate-300 mb-2">Qual é a sua principal necessidade?</label>
+                        <select id="necessidade" name="necessidade" required
                             class="w-full px-4 py-3 rounded-xl bg-[#0B0F19] border border-slate-700 text-white focus:outline-none focus:border-cyan-500 focus:ring-1 focus:ring-cyan-500 transition-colors">
                             <option value="" disabled selected class="text-slate-500">Selecione uma opção...</option>
                             <option value="prototipo">Estudo de viabilidade / Protótipo (1 - 20 ativos)</option>
@@ -387,6 +400,22 @@
         </div>
     </footer>
 
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js" integrity="sha256-/JqT3SQfawRcv/BIHPThkBvs0OEvtFFmqPF/lYI/Cxo=" crossorigin="anonymous"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery.mask/1.14.16/jquery.mask.min.js"></script>
+    <script>
+        $(function () {
+            const phoneMask = function (value) {
+                return value.replace(/\D/g, '').length === 11 ? '(00) 00000-0000' : '(00) 0000-00009';
+            };
+            const phoneMaskOptions = {
+                onKeyPress: function (value, event, field, options) {
+                    field.mask(phoneMask(value), options);
+                }
+            };
+
+            $('#telefone').mask(phoneMask, phoneMaskOptions);
+        });
+    </script>
     <script src="https://s.pageclip.co/v1/pageclip.js" charset="utf-8"></script>
     <script>
         const leadForm = document.getElementById('leadForm');

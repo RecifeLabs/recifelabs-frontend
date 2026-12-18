@@ -416,8 +416,8 @@
                     </div>
 
                     <div>
-                        <label for="gargalo" class="block text-sm font-medium text-slate-300 mb-2">Qual o seu maior gargalo hoje?</label>
-                        <select id="gargalo" name="gargalo" required
+                        <label for="necessidade" class="block text-sm font-medium text-slate-300 mb-2">Qual é a sua principal necessidade?</label>
+                        <select id="necessidade" name="necessidade" required
                             class="w-full px-4 py-3 rounded-xl bg-[#0a0d12] border border-[#1e293b] text-white focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 transition-colors">
                             <option value="" disabled selected class="text-slate-500">Selecione uma opção...</option>
                             <option value="backup_nuvem">Backup em nuvem / Gravação segura</option>
@@ -477,6 +477,22 @@
         </div>
     </footer>
 
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js" integrity="sha256-/JqT3SQfawRcv/BIHPThkBvs0OEvtFFmqPF/lYI/Cxo=" crossorigin="anonymous"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery.mask/1.14.16/jquery.mask.min.js"></script>
+    <script>
+        $(function () {
+            const phoneMask = function (value) {
+                return value.replace(/\D/g, '').length === 11 ? '(00) 00000-0000' : '(00) 0000-00009';
+            };
+            const phoneMaskOptions = {
+                onKeyPress: function (value, event, field, options) {
+                    field.mask(phoneMask(value), options);
+                }
+            };
+
+            $('#telefone').mask(phoneMask, phoneMaskOptions);
+        });
+    </script>
     <script src="https://s.pageclip.co/v1/pageclip.js" charset="utf-8"></script>
     <script>
         const auditForm = document.getElementById('auditForm');
